@@ -171,6 +171,42 @@ def test_old_imports_from_ingest_still_work():
     assert ".xlsx" in ingest.SUPPORTED_EXTENSIONS
 
 
+def test_rtf_becomes_readable_text(tmp_path):
+    # Written like WordPad writes it: cp1252 text with control words, groups
+    # and both kinds of escape.
+    rtf = (
+        r"{\rtf1\ansi\deff0{\fonttbl{\f0 Calibri;}{\f1 Times New Roman;}}"
+        r"{\colortbl ;\red255\green0\blue0;}"
+        r"{\stylesheet{\s0 Normal;}}"
+        r"{\*\generator WordPad;}"
+        r"Hello, world!\par "
+        r"Accents: caf\'e9, na\'efve, and caf\u233?.\par "
+        r"{\b bold} and {\i italic} stay readable.\line "
+        r"Escaped braces: \{ and \} and \\ and \~nbsp."
+        r"}"
+    )
+    path = tmp_path / "notes.rtf"
+    path.write_text(rtf, encoding="cp1252")
+    [(page, text)] = readers.read_file(path)
+    assert page is None
+    assert "Hello, world!" in text
+    assert "Accents: café, naïve, and café." in text
+    assert "bold and italic stay readable." in text
+    assert "Escaped braces: { and } and \\ and \u00a0nbsp." in text
+    # Metadata groups leave nothing behind.
+    assert "fonttbl" not in text and "colortbl" not in text and "generator" not in text
+    # \par and \line become newlines.
+    assert text.splitlines()[0] == "Hello, world!"
+    assert text.splitlines()[1] == "Accents: café, naïve, and café."
+    assert text.splitlines()[2] == "bold and italic stay readable."
+
+
+def test_rtf_file_is_listed_as_supported(tmp_path):
+    path = tmp_path / "empty.rtf"
+    path.write_text("{\\rtf1 }", encoding="cp1252")
+    assert [(None, "")] == readers.read_file(path)
+
+
 def test_scanned_pdfs_are_read_again_once_ocr_is_installed(config, docs, monkeypatch):
     make_pdf(docs / "scan.pdf", [""])
     monkeypatch.setattr(readers, "ocr_available", lambda: False)

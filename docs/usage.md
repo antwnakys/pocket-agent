@@ -201,6 +201,7 @@ Nothing is re-embedded. The zip holds the settings and the search index but not 
 | `.pptx` | Each slide is a "page"; the slide title is its heading |
 | `.odt` | Headings become sections |
 | `.epub` | Chapters in reading order; the table of contents is skipped |
+| `.rtf` | RTF controls and formatting groups are dropped; paragraph and line breaks are kept |
 | `.html`, `.htm` | Scripts and styles are dropped; `<h1>`–`<h6>` become sections |
 | `.csv`, `.tsv` | Every value is labelled with its column name |
 | `.srt`, `.vtt` | Subtitles: only the spoken text is kept, without cue numbers, timings and tags |

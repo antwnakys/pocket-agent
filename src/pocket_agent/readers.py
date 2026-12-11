@@ -31,7 +31,7 @@ TEXT_EXTENSIONS = {
 # Zip-based formats (and PDF): never checked for "binary" content.
 CONTAINER_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".pptx", ".odt", ".epub"}
 # Files that need some work to get the text out.
-SPECIAL_EXTENSIONS = CONTAINER_EXTENSIONS | {".html", ".htm", ".csv", ".tsv", ".srt", ".vtt"}
+SPECIAL_EXTENSIONS = CONTAINER_EXTENSIONS | {".html", ".htm", ".csv", ".tsv", ".srt", ".vtt", ".rtf"}
 SUPPORTED_EXTENSIONS = TEXT_EXTENSIONS | SPECIAL_EXTENSIONS
 
 # Refuse to unpack a single zip member bigger than this ("zip bomb" guard).
@@ -68,6 +68,8 @@ def read_file(path: Path, ocr: bool = True) -> Pages:
         return [(None, read_odt(path))]
     if suffix == ".epub":
         return [(None, read_epub(path))]
+    if suffix == ".rtf":
+        return [(None, read_rtf(path))]
     raise ValueError(f"Unsupported file type: {path.suffix}")
 
 
@@ -463,3 +465,125 @@ def read_epub(path: Path) -> str:
             if text:
                 chapters.append(text)
         return "\n\n".join(chapters)
+
+
+# ---------------------------------------------------------------------------
+# RTF
+# ---------------------------------------------------------------------------
+
+# RTF destinations that hold metadata or binary, never readable text.
+_RTF_SKIP_DESTINATIONS = {
+    "fonttbl", "colortbl", "stylesheet", "info", "pict", "object", "themedata",
+    "colorschememapping", "datastore", "generator",
+}
+
+# Control words that map to visible characters or line breaks.
+_RTF_TEXT_CONTROLS = {
+    "par": "\n",
+    "line": "\n",
+    "tab": "\t",
+    "emdash": "\u2014",
+    "endash": "\u2013",
+    "bullet": "\u2022",
+    "lquote": "\u2018",
+    "rquote": "\u2019",
+    "ldblquote": "\u201c",
+    "rdblquote": "\u201d",
+}
+
+
+def read_rtf(path: Path) -> str:
+    r"""Return the readable text of an RTF file.
+
+    RTF is mostly control words (\b, \par), groups in braces
+    ({\fonttbl ...}, {\*\generator ...}) and escapes (\'e9, \u233?).
+    Keep the text, resolve the escapes, drop everything else. It does not
+    need to understand every RTF feature.
+    """
+    data = path.read_bytes()
+    # \'hh is a hex byte escape; resolve it before decoding so the bytes
+    # decode together with the rest of the content.
+    data = re.sub(
+        rb"\\'([0-9a-fA-F]{2})",
+        lambda m: bytes([int(m.group(1), 16)]),
+        data,
+    )
+    text = data.decode("cp1252", errors="replace")
+    # \uNNNN? is a signed UTF-16 code unit plus a fallback character. A
+    # positive value replaces both; a negative value denotes the fallback,
+    # which is already in the text.
+    text = re.sub(
+        r"\\u(-?\d+)(.)?",
+        lambda m: chr(int(m.group(1))) if int(m.group(1)) > 0 else (m.group(2) or ""),
+        text,
+    )
+
+    out = []
+
+    def control_word_at(i):
+        """The control word starting at text[i] (text[i] == '\\'), or None."""
+        j = i + 1
+        if j < len(text) and not text[j].isalpha():
+            return None  # escaped punctuation, handled by the caller
+        start = j
+        while j < len(text) and text[j].isalpha():
+            j += 1
+        return text[start:j].lower() if j > start else None
+
+    def skip_group(i):
+        """Return the index just past the closing brace of the group at i."""
+        depth = 1
+        i += 1
+        while i < len(text) and depth:
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+            i += 1
+        return i
+
+    def walk(i, end):
+        while i < end:
+            char = text[i]
+            if char == "{":
+                # A destination group holds metadata or binary data.
+                word = control_word_at(i + 1)
+                starred = i + 2 <= end and text[i + 1 : i + 3] == "\\*"
+                close = skip_group(i)
+                if not starred and word not in _RTF_SKIP_DESTINATIONS:
+                    walk(i + 1, close - 1)
+                i = close
+            elif char == "}":
+                return
+            elif char == "\\":
+                if i + 1 >= end:
+                    return
+                next_char = text[i + 1]
+                if next_char == "~":
+                    out.append("\u00a0")
+                    i += 2
+                    continue
+                word = control_word_at(i)
+                if word is None:
+                    # Escaped punctuation: the character after the backslash.
+                    out.append(next_char)
+                    i += 2
+                    continue
+                if word in _RTF_TEXT_CONTROLS:
+                    out.append(_RTF_TEXT_CONTROLS[word])
+                # Consume the control word, its numeric argument if any, and
+                # its optional single space delimiter.
+                j = i + 1 + len(word)
+                while j < len(text) and text[j].isdigit():
+                    j += 1
+                if j < len(text) and text[j] == " ":
+                    j += 1
+                i = j
+            else:
+                out.append(char)
+                i += 1
+
+    walk(0, len(text))
+    result = "".join(out)
+    result = "\n".join(line.rstrip() for line in result.split("\n"))
+    return re.sub(r"\n{3,}", "\n\n", result).strip()
