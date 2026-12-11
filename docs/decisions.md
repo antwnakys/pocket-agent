@@ -117,7 +117,7 @@
 
 ## File readers without new dependencies
 
-**Decision:** `.xlsx`, `.pptx`, `.odt` and `.epub` are read with `zipfile` and `xml.etree`. Only OCR adds packages, and only as the optional `ocr` extra.
+**Decision:** `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp` and `.epub` are read with `zipfile` and `xml.etree`. Only OCR adds packages, and only as the optional `ocr` extra.
 
 **Why:** these formats are zip files of XML, and reading their text needs a few dozen lines each. Libraries such as `openpyxl` or `python-pptx` would add several dependencies to every install, for a feature many users never need. The test fixtures were made with those libraries, so the readers are tested against real files.
 

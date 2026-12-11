@@ -202,6 +202,8 @@ Nothing is re-embedded. The zip holds the settings and the search index but not 
 | `.xlsx` | Each sheet is a section; every value is labelled with its column name |
 | `.pptx` | Each slide is a "page"; the slide title is its heading |
 | `.odt` | Headings become sections |
+| `.ods` | LibreOffice spreadsheets, read like `.xlsx`: each sheet is a section; every value is labelled with its column name |
+| `.odp` | LibreOffice presentations, read like `.pptx`: each slide is a "page"; the slide title is its heading. Speaker notes are not read |
 | `.epub` | Chapters in reading order; the table of contents is skipped |
 | `.html`, `.htm` | Scripts and styles are dropped; `<h1>`–`<h6>` become sections |
 | `.csv`, `.tsv` | Every value is labelled with its column name |
