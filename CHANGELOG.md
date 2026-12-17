@@ -29,6 +29,7 @@ First release, published on PyPI as `pocket-agent-ai` (the command is `pocket-ag
 ### Files
 - PDF, DOCX, XLSX, PPTX, ODT, EPUB, HTML, CSV/TSV, subtitles (SRT, VTT), Jupyter notebooks, saved emails (EML), Rich Text (RTF), Markdown and other text files.
 - Optional OCR for scanned PDFs: `pip install "pocket-agent-ai[ocr]"` plus Tesseract.
+- Dates and times in Excel files are shown as dates, not as Excel's day numbers.
 - Files without text are reported after indexing.
 
 ### Models

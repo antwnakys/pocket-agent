@@ -15,6 +15,7 @@ HTML; they are read with Python's standard library (no extra packages).
 from __future__ import annotations
 
 import csv
+import datetime
 import email
 import email.policy
 import io
@@ -500,6 +501,71 @@ def _column_index(reference: str) -> int:
     return index - 1
 
 
+# Excel stores dates and times as numbers (days since 1900, with the time of
+# day as the fraction); only the cell's number format says it is a date.
+# Built-in formats 14-22 and 45-47 are dates and times.
+_EXCEL_DATE_FORMATS = set(range(14, 23)) | {45, 46, 47}
+# Built-in formats that show only the time of day.
+_EXCEL_TIME_FORMATS = {18, 19, 20, 21, 45, 46, 47}
+
+
+def _excel_date_styles(archive: zipfile.ZipFile, names: set[str]) -> dict[str, str]:
+    """Which cell styles show dates: {style number: "date", "time" or "datetime"}.
+
+    The style numbers are kept as text, as cells name them in their "s" attribute.
+    """
+    if "xl/styles.xml" not in names:
+        return {}
+    root = _xml(archive, "xl/styles.xml")
+    # The workbook's own formats, such as "dd/mm/yyyy".
+    custom = {
+        f.get("numFmtId", ""): f.get("formatCode", "")
+        for f in root.iter()
+        if _local(f.tag) == "numFmt"
+    }
+    styles: dict[str, str] = {}
+    cell_formats = next((e for e in root if _local(e.tag) == "cellXfs"), None)
+    for number, xf in enumerate(_children(cell_formats, "xf") if cell_formats is not None else []):
+        format_id = xf.get("numFmtId", "0")
+        if format_id.isdigit() and int(format_id) in _EXCEL_DATE_FORMATS:
+            styles[str(number)] = "time" if int(format_id) in _EXCEL_TIME_FORMATS else "date"
+        elif format_id in custom:
+            kind = _date_format_kind(custom[format_id])
+            if kind:
+                styles[str(number)] = kind
+    return styles
+
+
+def _date_format_kind(code: str) -> str:
+    """What a custom format code like "dd/mm/yyyy hh:mm" shows.
+
+    The answer is "date", "time", "datetime", or "" for a format that is not a date.
+    """
+    code = code.split(";")[0].lower()  # the format for positive numbers
+    # Hours in brackets, as in "[h]:mm", are a duration: count them as time.
+    code = re.sub(r"\[[hms]+\]", "h", code)
+    # Drop text in quotes, escaped characters and [colours], which may contain letters.
+    code = re.sub(r'"[^"]*"|\\.|\[[^\]]*\]', "", code)
+    has_date = bool(re.search(r"[dy]", code))
+    has_time = bool(re.search(r"[hs]", code))
+    if has_date and has_time:
+        return "datetime"
+    if has_date or (not has_time and "m" in code):  # "mmm" alone is a month
+        return "date"
+    return "time" if has_time else ""
+
+
+def _excel_date(value: str, kind: str, base: datetime.datetime) -> str:
+    """A date cell's number as text: "2026-03-01", "14:30" or "2026-03-01 14:30"."""
+    try:
+        # Round to the minute so 14:29:59.9999 (from float error) shows as 14:30.
+        moment = base + datetime.timedelta(days=float(value), seconds=30)
+    except (ValueError, OverflowError):  # not a number, or far outside the calendar
+        return value
+    formats = {"date": "%Y-%m-%d", "time": "%H:%M", "datetime": "%Y-%m-%d %H:%M"}
+    return moment.strftime(formats[kind])
+
+
 def read_xlsx(path: Path) -> str:
     """Every sheet becomes a '# Sheet name' section with labelled rows."""
     with zipfile.ZipFile(path) as archive:
@@ -508,9 +574,15 @@ def read_xlsx(path: Path) -> str:
         if "xl/sharedStrings.xml" in names:
             root = _xml(archive, "xl/sharedStrings.xml")
             shared = [_texts(item) for item in root if _local(item.tag) == "si"]
+        date_styles = _excel_date_styles(archive, names)
 
         # Sheet names and their files, in workbook order.
         workbook = _xml(archive, "xl/workbook.xml")
+        # Day 0 is 30 Dec 1899, or 1 Jan 1904 in workbooks from old Macs.
+        uses_1904 = any(
+            _local(e.tag) == "workbookPr" and e.get("date1904") in {"1", "true"} for e in workbook
+        )
+        base = datetime.datetime(1904, 1, 1) if uses_1904 else datetime.datetime(1899, 12, 30)
         rels = _xml(archive, "xl/_rels/workbook.xml.rels")
         targets = {r.get("Id"): r.get("Target", "") for r in rels}
         sheets = []
@@ -543,6 +615,8 @@ def read_xlsx(path: Path) -> str:
                             value = shared[int(v)]
                         elif kind == "b":
                             value = "TRUE" if v == "1" else "FALSE"
+                        elif kind in {"", "n"} and cell.get("s", "0") in date_styles:
+                            value = _excel_date(v, date_styles[cell.get("s", "0")], base)
                         else:
                             value = v
                     values[_column_index(cell.get("r", ""))] = value

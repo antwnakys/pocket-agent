@@ -41,6 +41,43 @@ def test_pptx_slides_become_pages_with_title_headings():
     assert "Replace filter every 500 hours" in pages[1][1]
 
 
+def test_xlsx_dates_and_times_are_shown_as_dates():
+    # Excel stores dates as numbers; the cell's format says how to show them.
+    # dates.xlsx has a custom "dd/mm/yyyy" date, a built-in "h:mm" time, a custom
+    # date with time, and a percentage, which must stay a number.
+    [(_, text)] = readers.read_file(DATA / "dates.xlsx")
+    assert text == (
+        "# Service log\n\n"
+        "job: Descale | date: 2026-03-01 | start: 14:30 | done at: 2026-03-01 15:45"
+        " | cost: 49.9 | discount: 0.1\n"
+        "job: Pump swap | date: 2026-04-15 | start: 09:05 | done at: 2026-04-15 11:00"
+        " | cost: 120 | discount: 0"
+    )
+    # The same sheet in a workbook that counts days from 1904 (old Mac Excel).
+    assert readers.read_file(DATA / "dates-1904.xlsx") == [(None, text)]
+
+
+@pytest.mark.parametrize(
+    "code, kind",
+    [
+        ("dd/mm/yyyy", "date"),
+        ("[$-409]mmmm d, yyyy", "date"),
+        ("mmm", "date"),
+        ("h:mm AM/PM", "time"),
+        ("[h]:mm", "time"),
+        ("mm:ss", "time"),
+        ("yyyy-mm-dd hh:mm", "datetime"),
+        ("0.00%", ""),
+        ('#,##0.00 "days"', ""),
+        ("[Red]0.00", ""),
+        ("0.00E+00", ""),
+        ("@", ""),
+    ],
+)
+def test_excel_number_formats_that_are_dates(code, kind):
+    assert readers._date_format_kind(code) == kind
+
+
 def test_ods_sheets_read_the_same_as_the_xlsx_they_were_saved_from():
     [(page, text)] = readers.read_file(DATA / "parts.ods")
     assert page is None
