@@ -55,7 +55,8 @@ pocket-agent/
 │   ├── conftest.py              # fake embedder, isolated data dir, fixtures, PDF builder
 │   ├── data/
 │   │   ├── injection.md         # prompt-injection test document
-│   │   └── parts.xlsx, briefing.pptx, rules.odt, stories.epub   # real files for the readers
+│   │   ├── parts.xlsx, briefing.pptx, rules.odt, stories.epub   # real files for the readers
+│   │   └── parts.ods, briefing.odp   # the .xlsx and .pptx above, saved by LibreOffice
 │   └── test_*.py                # one file per module area
 ├── .gitignore
 ├── CHANGELOG.md

@@ -51,7 +51,7 @@ If you find it useful, a ⭐ helps other people find it. Questions and ideas are
 
 `pocket-agent` turns a folder of documents into a local question-answering agent. It comes as a desktop app with guided setup, and as a Python CLI.
 
-- **What it does:** indexes `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.odt`, `.epub`, `.md`, `.txt`, `.html`, `.csv` and other text files into a per-agent vector store. It answers questions with a local model, through [Ollama](https://ollama.com) or an OpenAI-compatible server such as LM Studio or llama.cpp, and cites the file, page and section behind every statement. You can use it in the terminal or in a local web page.
+- **What it does:** indexes `.pdf`, `.docx`, `.xlsx`, `.pptx`, `.odt`, `.ods`, `.odp`, `.epub`, `.md`, `.txt`, `.html`, `.csv` and other text files into a per-agent vector store. It answers questions with a local model, through [Ollama](https://ollama.com) or an OpenAI-compatible server such as LM Studio or llama.cpp, and cites the file, page and section behind every statement. You can use it in the terminal or in a local web page.
 - **What problem it solves:** you can ask questions about private documents without sending them to a cloud service, and without an agent that can change or delete your files. Agents are read-only by default, sandboxed to their folder, and every tool action is logged.
 - **Real use case:** technicians querying equipment manuals (`--template manual` quotes exact values and repeats safety warnings), or anyone searching their own notes, reports and spreadsheets offline.
 

@@ -3,6 +3,8 @@
 The .xlsx/.pptx/.odt/.epub files in tests/data were made with the real
 programs' libraries (openpyxl, python-pptx, odfpy, ebooklib), so these tests
 check that our small standard-library readers understand real files.
+parts.ods and briefing.odp are parts.xlsx and briefing.pptx saved in the
+OpenDocument formats by LibreOffice 24.2 (soffice --headless --convert-to).
 """
 
 import json
@@ -39,6 +41,102 @@ def test_pptx_slides_become_pages_with_title_headings():
     assert "Replace filter every 500 hours" in pages[1][1]
 
 
+def test_ods_sheets_read_the_same_as_the_xlsx_they_were_saved_from():
+    [(page, text)] = readers.read_file(DATA / "parts.ods")
+    assert page is None
+    assert "# Parts" in text and "# Contacts" in text
+    assert "part: Pump A | price: 120 | in stock: TRUE" in text
+    assert "part: Filter B | price: 15.5 | in stock: FALSE" in text
+    assert "name: Maria | phone: 555-0101" in text
+    # Two empty rows and three empty cells come before this one.
+    assert "column 4: lonely cell" in text
+    assert [(page, text)] == readers.read_file(DATA / "parts.xlsx")
+
+
+def test_odp_slides_become_pages_with_title_headings():
+    pages = readers.read_file(DATA / "briefing.odp")
+    assert [number for number, _ in pages] == [1, 2]
+    assert pages[0][1].startswith("# Safety briefing")
+    assert "Wear gloves at all times" in pages[0][1]
+    assert pages[1][1] == (
+        "# Pump maintenance\n\nCheck oil weekly\n\nReplace filter every 500 hours"
+    )
+    assert pages == readers.read_file(DATA / "briefing.pptx")
+
+
+def _odf(path, body):
+    namespaces = " ".join(
+        f'xmlns:{prefix}="urn:oasis:names:tc:opendocument:xmlns:{name}:1.0"'
+        for prefix, name in [
+            ("office", "office"),
+            ("table", "table"),
+            ("text", "text"),
+            ("draw", "drawing"),
+            ("presentation", "presentation"),
+        ]
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr(
+            "content.xml",
+            f"<office:document-content {namespaces}><office:body>{body}"
+            "</office:body></office:document-content>",
+        )
+    return path
+
+
+def test_ods_repeated_cells_and_rows(tmp_path):
+    def cell(text, repeat=1):
+        return (
+            f'<table:table-cell table:number-columns-repeated="{repeat}">'
+            f"<text:p>{text}</text:p></table:table-cell>"
+        )
+
+    empty_to_the_edge = '<table:table-cell table:number-columns-repeated="16381"/>'
+    path = _odf(
+        tmp_path / "repeats.ods",
+        '<office:spreadsheet><table:table table:name="Stock">'
+        f"<table:table-row>{cell('part')}{cell('bin')}{cell('shelf')}{empty_to_the_edge}"
+        "</table:table-row>"
+        # The same value in two columns, and the same row twice.
+        f'<table:table-row table:number-rows-repeated="2">{cell("Valve")}{cell("A", 2)}'
+        f"{empty_to_the_edge}</table:table-row>"
+        # A sheet ends with one empty row repeated to the bottom of the grid.
+        '<table:table-row table:number-rows-repeated="1048573">'
+        '<table:table-cell table:number-columns-repeated="16384"/></table:table-row>'
+        "</table:table></office:spreadsheet>",
+    )
+    text = readers.read_ods(path)
+    assert text == ("# Stock\n\npart: Valve | bin: A | shelf: A\npart: Valve | bin: A | shelf: A")
+
+
+def test_ods_cell_text_keeps_spaces_and_drops_comments(tmp_path):
+    path = _odf(
+        tmp_path / "cells.ods",
+        '<office:spreadsheet><table:table table:name="Notes">'
+        "<table:table-row><table:table-cell><text:p>note</text:p></table:table-cell>"
+        "</table:table-row><table:table-row><table:table-cell>"
+        "<office:annotation><text:p>reviewer comment</text:p></office:annotation>"
+        '<text:p>two<text:s text:c="2"/>spaces</text:p><text:p>second line</text:p>'
+        "</table:table-cell></table:table-row></table:table></office:spreadsheet>",
+    )
+    assert readers.read_ods(path) == "# Notes\n\nnote: two  spaces second line"
+
+
+def test_odp_leaves_out_speaker_notes_and_handles_a_slide_without_title(tmp_path):
+    path = _odf(
+        tmp_path / "notes.odp",
+        "<office:presentation>"
+        '<draw:page draw:name="page1"><draw:frame presentation:class="outline">'
+        "<draw:text-box><text:p>Only a body</text:p></draw:text-box></draw:frame>"
+        '<presentation:notes><draw:frame presentation:class="notes"><draw:text-box>'
+        "<text:p>Speaker note</text:p></draw:text-box></draw:frame></presentation:notes>"
+        "</draw:page>"
+        '<draw:page draw:name="page2"/>'
+        "</office:presentation>",
+    )
+    assert readers.read_odp(path) == [(1, "Only a body"), (2, "")]
+
+
 def test_odt_headings_keep_their_level():
     [(_, text)] = readers.read_file(DATA / "rules.odt")
     assert text == (
@@ -61,18 +159,22 @@ def test_spreadsheet_chunks_know_their_sheet():
 
 
 def test_iter_files_finds_the_new_formats(tmp_path):
-    for name in ["parts.xlsx", "briefing.pptx", "rules.odt", "stories.epub"]:
+    names = [
+        "parts.xlsx", "briefing.pptx", "rules.odt", "parts.ods", "briefing.odp", "stories.epub",
+    ]  # fmt: skip
+    for name in names:
         (tmp_path / name).write_bytes((DATA / name).read_bytes())
     found = {p.name for p in iter_files(tmp_path, max_bytes=10_000_000)}
-    assert found == {"parts.xlsx", "briefing.pptx", "rules.odt", "stories.epub"}
+    assert found == set(names)
 
 
 def test_ingest_new_formats(config, docs):
-    for name in ["parts.xlsx", "briefing.pptx"]:
+    for name in ["parts.xlsx", "briefing.pptx", "parts.ods", "briefing.odp"]:
         (docs / name).write_bytes((DATA / name).read_bytes())
     result = ingest.ingest(config, embed_fn=fake_embed)
     assert not result.failed and not result.empty
-    assert "parts.xlsx" in ingest.load_index(config)["files"]
+    files = ingest.load_index(config)["files"]
+    assert {"parts.xlsx", "parts.ods", "briefing.odp"} <= set(files)
 
 
 def test_broken_zip_is_reported_not_crashing(config, docs):

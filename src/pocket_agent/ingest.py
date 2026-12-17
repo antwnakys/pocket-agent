@@ -123,7 +123,9 @@ class Piece:
 
 # Files whose "# headings" we follow when chunking (docx and html headings
 # are turned into markdown headings when reading them).
-MARKDOWN_TYPES = {".md", ".markdown", ".docx", ".html", ".htm", ".xlsx", ".pptx", ".odt", ".epub"}
+MARKDOWN_TYPES = {
+    ".md", ".markdown", ".docx", ".html", ".htm", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".epub",
+}  # fmt: skip
 _HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*#*\s*$")
 
 

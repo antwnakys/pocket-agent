@@ -8,7 +8,7 @@ Headings are turned into markdown headings ("# Title") wherever the format
 has them (Word, HTML, EPUB, OpenDocument, spreadsheet sheet names), so the
 chunker can follow the document's structure.
 
-Office formats (.xlsx, .pptx, .odt) and .epub are zip files full of XML or
+Office formats (.xlsx, .pptx, .odt, .ods, .odp) and .epub are zip files full of XML or
 HTML; they are read with Python's standard library (no extra packages).
 """
 
@@ -32,7 +32,9 @@ TEXT_EXTENSIONS = {
     ".json", ".yaml", ".yml", ".xml", ".ini", ".toml",
 }  # fmt: skip
 # Zip-based formats (and PDF): never checked for "binary" content.
-CONTAINER_EXTENSIONS = {".pdf", ".docx", ".xlsx", ".pptx", ".odt", ".epub"}
+CONTAINER_EXTENSIONS = {
+    ".pdf", ".docx", ".xlsx", ".pptx", ".odt", ".ods", ".odp", ".epub",
+}  # fmt: skip
 # Files that need some work to get the text out.
 SPECIAL_EXTENSIONS = CONTAINER_EXTENSIONS | {
     ".html", ".htm", ".csv", ".tsv", ".srt", ".vtt", ".ipynb", ".eml", ".rtf",
@@ -77,6 +79,10 @@ def read_file(path: Path, ocr: bool = True) -> Pages:
         return read_pptx(path)
     if suffix == ".odt":
         return [(None, read_odt(path))]
+    if suffix == ".ods":
+        return [(None, read_ods(path))]
+    if suffix == ".odp":
+        return read_odp(path)
     if suffix == ".epub":
         return [(None, read_epub(path))]
     raise ValueError(f"Unsupported file type: {path.suffix}")
@@ -606,6 +612,117 @@ def read_odt(path: Path) -> str:
         else:
             lines.append(text)
     return "\n\n".join(lines)
+
+
+# ---------------------------------------------------------------------------
+# OpenDocument spreadsheets (.ods) and presentations (.odp)
+# ---------------------------------------------------------------------------
+
+# A sheet's last cell and row usually say "repeat me 16 000 times" to fill the grid.
+# Repeats of cells that hold text are honoured up to this many; empty ones only move
+# the column or row position.
+MAX_ODF_REPEAT = 1000
+
+
+def _attribute(element, name: str, default: str = "") -> str:
+    return next((v for k, v in element.attrib.items() if _local(k) == name), default)
+
+
+def _repeat(element, name: str) -> int:
+    value = _attribute(element, name, "1")
+    return int(value) if value.isdigit() and int(value) > 0 else 1
+
+
+def _odf_text(element) -> str:
+    """The text of one paragraph, with <text:s>, <text:tab> and <text:line-break> kept."""
+    parts = [element.text or ""]
+    for child in element:
+        kind = _local(child.tag)
+        if kind == "s":
+            parts.append(" " * _repeat(child, "c"))
+        elif kind == "tab":
+            parts.append("\t")
+        elif kind == "line-break":
+            parts.append("\n")
+        elif kind not in {"note", "annotation"}:
+            parts.append(_odf_text(child))
+        parts.append(child.tail or "")
+    return "".join(parts)
+
+
+def _odf_paragraphs(element, skip: frozenset[str] = frozenset()) -> list[str]:
+    """Non-empty paragraphs and headings below `element`, leaving out `skip` subtrees."""
+    paragraphs = []
+    for child in element:
+        kind = _local(child.tag)
+        if kind in skip:
+            continue
+        if kind in {"p", "h"}:
+            text = _odf_text(child).strip()
+            if text:
+                paragraphs.append(text)
+        else:
+            paragraphs.extend(_odf_paragraphs(child, skip))
+    return paragraphs
+
+
+def read_ods(path: Path) -> str:
+    """Every sheet becomes a '# Sheet name' section with labelled rows, like .xlsx."""
+    with zipfile.ZipFile(path) as archive:
+        root = _xml(archive, "content.xml")
+    parts = []
+    for table in root.iter():
+        if _local(table.tag) != "table":
+            continue
+        rows: list[list[str]] = []
+        for row in table.iter():
+            if _local(row.tag) != "table-row":
+                continue
+            values: list[str] = []
+            empty = 0  # empty cells seen since the last one with text
+            for cell in row:
+                if _local(cell.tag) not in {"table-cell", "covered-table-cell"}:
+                    continue
+                value = " ".join(_odf_paragraphs(cell, frozenset({"annotation"})))
+                count = _repeat(cell, "number-columns-repeated")
+                if not value:
+                    empty += count
+                    continue
+                values.extend([""] * empty + [value] * min(count, MAX_ODF_REPEAT))
+                empty = 0
+            if values:
+                count = min(_repeat(row, "number-rows-repeated"), MAX_ODF_REPEAT)
+                rows.extend([values] * count)
+        text = rows_to_text(rows)
+        if text:
+            parts.append(f"# {_attribute(table, 'name', 'Sheet')}\n\n{text}")
+    return "\n\n".join(parts)
+
+
+def read_odp(path: Path) -> Pages:
+    """One entry per slide: (slide_number, "# Title\\n\\nbody text"). Notes are left out."""
+    with zipfile.ZipFile(path) as archive:
+        root = _xml(archive, "content.xml")
+    slides = [
+        page
+        for presentation in root.iter()
+        if _local(presentation.tag) == "presentation"
+        for page in _children(presentation, "page")
+    ]
+    pages: Pages = []
+    for number, slide in enumerate(slides, start=1):
+        title, body = "", []
+        for shape in slide:
+            if _local(shape.tag) == "notes":
+                continue
+            paragraphs = _odf_paragraphs(shape, frozenset({"notes"}))
+            if _attribute(shape, "class") == "title" and not title:
+                title = " ".join(paragraphs)
+            else:
+                body.extend(paragraphs)
+        heading = f"# {title}\n\n" if title else ""
+        pages.append((number, heading + "\n\n".join(body)))
+    return pages
 
 
 # ---------------------------------------------------------------------------
