@@ -199,7 +199,7 @@ Nothing is re-embedded. The zip holds the settings and the search index but not 
 |---|---|
 | `.pdf` | Sources include page numbers. Scanned pages are read with OCR if it's installed (see below) |
 | `.docx` | Word headings become sections |
-| `.xlsx` | Each sheet is a section; every value is labelled with its column name |
+| `.xlsx` | Each sheet is a section; every value is labelled with its column name; dates and times are shown as dates (`2026-03-01`, `14:30`) |
 | `.pptx` | Each slide is a "page"; the slide title is its heading |
 | `.odt` | Headings become sections |
 | `.ods` | LibreOffice spreadsheets, read like `.xlsx`: each sheet is a section; every value is labelled with its column name |

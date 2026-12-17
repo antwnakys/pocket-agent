@@ -56,6 +56,7 @@ pocket-agent/
 │   ├── data/
 │   │   ├── injection.md         # prompt-injection test document
 │   │   ├── parts.xlsx, briefing.pptx, rules.odt, stories.epub   # real files for the readers
+│   │   ├── dates.xlsx, dates-1904.xlsx   # dates and times in Excel's two calendars
 │   │   └── parts.ods, briefing.odp   # the .xlsx and .pptx above, saved by LibreOffice
 │   └── test_*.py                # one file per module area
 ├── .gitignore
