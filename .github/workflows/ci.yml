@@ -31,7 +31,7 @@ jobs:
       - name: Lint
         run: ruff check . && ruff format --check .
       - name: Test
-        run: pytest -q --cov=pocket_agent --cov-report=term-missing:skip-covered
+        run: pytest -q --cov=pocket_agent_ai --cov-report=term-missing:skip-covered
 
   build:
     name: Build the package

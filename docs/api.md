@@ -1,6 +1,6 @@
 # CLI reference
 
-The public interface is the `pocket-agent` command (entry point `pocket_agent.cli:app`) and the desktop starter [`pocket-agent-app`](#pocket-agent-app) (`pocket_agent.desktop:main`). The HTTP interfaces are local only: the app started by [`app`](#app) and the single-agent page started by [`web`](#web), both described at the end of this page.
+The public interface is the `pocket-agent` command (entry point `pocket_agent_ai.cli:app`) and the desktop starter [`pocket-agent-app`](#pocket-agent-app) (`pocket_agent_ai.desktop:main`). The HTTP interfaces are local only: the app started by [`app`](#app) and the single-agent page started by [`web`](#web), both described at the end of this page.
 
 All commands that take `NAME` exit with code `1` if no agent with that name exists (`No agent called '<name>'.`) or if its `agent.yaml` is invalid.
 
@@ -315,7 +315,7 @@ Removes `POCKET_AGENT_HOME/agents/NAME/` (settings, vector store, index, log). T
 pocket-agent version
 ```
 
-Prints `pocket-agent <version>` from `pocket_agent.__version__`.
+Prints `pocket-agent <version>` from `pocket_agent_ai.__version__`.
 
 ## Model-callable tools
 
@@ -335,9 +335,9 @@ Denied calls return `Not allowed: <reason>` to the model and are logged. Without
 The modules can be used directly. The stable entry points are:
 
 ```python
-from pocket_agent.config import load_config
-from pocket_agent.ingest import ingest
-from pocket_agent.agent import Agent
+from pocket_agent_ai.config import load_config
+from pocket_agent_ai.ingest import ingest
+from pocket_agent_ai.agent import Agent
 
 config = load_config("manuals")
 ingest(config)  # incremental re-index
@@ -348,7 +348,7 @@ print(answer.sources, answer.found)
 
 `Answer` has `text`, `sources` (where `sources[0]` is citation `[1]`), `found` and `chunks` (the passages the model saw).
 
-`Agent(config)` and `ingest(config)` connect to the server named in the config (`provider`, `base_url`). To use another server for all calls, call `pocket_agent.llm.connect("openai", "http://localhost:1234/v1")`.
+`Agent(config)` and `ingest(config)` connect to the server named in the config (`provider`, `base_url`). To use another server for all calls, call `pocket_agent_ai.llm.connect("openai", "http://localhost:1234/v1")`.
 
 ## App endpoints
 

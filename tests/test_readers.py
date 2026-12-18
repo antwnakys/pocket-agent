@@ -14,8 +14,8 @@ from pathlib import Path
 
 import pytest
 
-from pocket_agent import ingest, readers
-from pocket_agent.ingest import chunk_document, iter_files
+from pocket_agent_ai import ingest, readers
+from pocket_agent_ai.ingest import chunk_document, iter_files
 
 from .conftest import fake_embed, make_pdf
 

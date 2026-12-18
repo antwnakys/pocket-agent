@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from pocket_agent import ingest
-from pocket_agent.agent import Agent
-from pocket_agent.safety import (
+from pocket_agent_ai import ingest
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.safety import (
     Guard,
     PermissionDenied,
     has_permission,

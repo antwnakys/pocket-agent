@@ -10,7 +10,7 @@ import math
 
 import pytest
 
-from pocket_agent.config import AgentConfig
+from pocket_agent_ai.config import AgentConfig
 
 DIMENSIONS = 64
 
@@ -85,7 +85,7 @@ def make_pdf(path, pages):
 @pytest.fixture(autouse=True)
 def default_model_server():
     """Every test starts talking to (fake) Ollama, whatever the last test chose."""
-    from pocket_agent import llm
+    from pocket_agent_ai import llm
 
     llm.connect("ollama", "")
     yield

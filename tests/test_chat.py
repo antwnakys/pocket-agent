@@ -3,9 +3,9 @@
 import pytest
 from typer.testing import CliRunner
 
-from pocket_agent import config as cfg
-from pocket_agent import llm, ui
-from pocket_agent.cli import app, watch_folder
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai import llm, ui
+from pocket_agent_ai.cli import app, watch_folder
 
 from .conftest import fake_embed
 
@@ -72,12 +72,12 @@ def test_ask_warns_about_changed_files(agent_ready, docs):
 
 
 def test_offer_update_at_chat_start(agent_ready, docs, monkeypatch):
-    from pocket_agent.chat import offer_update
+    from pocket_agent_ai.chat import offer_update
 
-    monkeypatch.setattr("pocket_agent.chat.Confirm.ask", lambda *a, **k: True)
+    monkeypatch.setattr("pocket_agent_ai.chat.Confirm.ask", lambda *a, **k: True)
     (docs / "rome.md").write_text("Rome")
     offer_update(agent_ready)
-    from pocket_agent.ingest import scan_changes
+    from pocket_agent_ai.ingest import scan_changes
 
     assert not scan_changes(agent_ready)
 
@@ -85,7 +85,7 @@ def test_offer_update_at_chat_start(agent_ready, docs, monkeypatch):
 def test_watch_folder_updates_when_files_change(agent_ready, docs, monkeypatch):
     monkeypatch.setattr("time.sleep", lambda seconds: (docs / "new.md").write_text("new"))
     watch_folder(agent_ready, interval=0, rounds=1)
-    from pocket_agent.ingest import indexed_files
+    from pocket_agent_ai.ingest import indexed_files
 
     assert "new.md" in indexed_files(agent_ready)
 

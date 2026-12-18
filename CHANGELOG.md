@@ -2,7 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
-First release, published on PyPI as `pocket-agent-ai` (the command is `pocket-agent`).
+First release, published on PyPI as `pocket-agent-ai` (the command is `pocket-agent`, the Python package `pocket_agent_ai`).
 
 ### The app
 - `pocket-agent app`: guided setup in the browser. It checks the computer (memory, disk, graphics), recommends a model that fits, shows how to install Ollama for your system and can start it, downloads the models with progress, lets you pick the folder in the system's folder window, and indexes it.

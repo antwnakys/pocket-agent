@@ -5,11 +5,11 @@ import zipfile
 import pytest
 from typer.testing import CliRunner
 
-from pocket_agent import config as cfg
-from pocket_agent import ingest
-from pocket_agent.agent import Agent
-from pocket_agent.cli import app
-from pocket_agent.share import check_member, export_agent, import_agent
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai import ingest
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.cli import app
+from pocket_agent_ai.share import check_member, export_agent, import_agent
 
 from .conftest import fake_embed
 

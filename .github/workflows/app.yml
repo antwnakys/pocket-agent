@@ -18,8 +18,8 @@ on:
   pull_request:
     paths:
       - "packaging/**"
-      - "src/pocket_agent/desktop.py"
-      - "src/pocket_agent/folder_picker.py"
+      - "src/pocket_agent_ai/desktop.py"
+      - "src/pocket_agent_ai/folder_picker.py"
       - ".github/workflows/app.yml"
 
 jobs:

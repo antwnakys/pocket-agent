@@ -7,9 +7,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import pytest
 from typer.testing import CliRunner
 
-from pocket_agent import config as cfg
-from pocket_agent import llm, openai_compat
-from pocket_agent.cli import app
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai import llm, openai_compat
+from pocket_agent_ai.cli import app
 
 from .conftest import fake_embed
 
@@ -92,7 +92,7 @@ def test_list_embed_and_chat(server):
 
 def test_tool_calls_round_trip(server):
     llm.connect("openai", server.url)
-    from pocket_agent.tools import ALL_TOOLS
+    from pocket_agent_ai.tools import ALL_TOOLS
 
     schemas = [ALL_TOOLS["read_file"].schema()]
     reply = llm.chat_with_tools("chat-model", [{"role": "user", "content": "hi"}], schemas)
@@ -151,7 +151,7 @@ def test_unknown_provider_is_refused(config):
 
 
 def test_provider_is_part_of_the_index_fingerprint(config):
-    from pocket_agent.ingest import index_settings
+    from pocket_agent_ai.ingest import index_settings
 
     before = index_settings(config)
     config.provider = "openai"
@@ -188,8 +188,8 @@ def test_missing_model_on_openai_server_is_not_downloaded(server, docs):
 
 
 def test_agent_tool_loop_over_openai(server, config):
-    from pocket_agent import ingest
-    from pocket_agent.agent import Agent
+    from pocket_agent_ai import ingest
+    from pocket_agent_ai.agent import Agent
 
     config.provider, config.base_url = "openai", server.url
     config.model, config.embed_model = "chat-model", "text-embedding-nomic-embed-text-v1.5"

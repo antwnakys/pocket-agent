@@ -5,10 +5,10 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from pocket_agent import ingest, llm
-from pocket_agent.agent import Agent
-from pocket_agent.cli import app
-from pocket_agent.evaluate import Case, first_match, load_cases, run_eval
+from pocket_agent_ai import ingest, llm
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.cli import app
+from pocket_agent_ai.evaluate import Case, first_match, load_cases, run_eval
 
 from .conftest import fake_embed
 

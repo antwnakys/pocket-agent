@@ -1,5 +1,5 @@
-from pocket_agent import ingest
-from pocket_agent.agent import NOT_FOUND, Agent, Chunk, format_document
+from pocket_agent_ai import ingest
+from pocket_agent_ai.agent import NOT_FOUND, Agent, Chunk, format_document
 
 from .conftest import fake_embed
 

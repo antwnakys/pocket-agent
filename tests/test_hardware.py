@@ -2,8 +2,8 @@
 
 import pytest
 
-from pocket_agent import hardware
-from pocket_agent.hardware import Specs, recommend
+from pocket_agent_ai import hardware
+from pocket_agent_ai.hardware import Specs, recommend
 
 
 def specs(memory=16.0, disk=100.0, gpu_memory=None, apple=False, gpu=None):
