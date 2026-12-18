@@ -2,9 +2,9 @@
 
 import pytest
 
-from pocket_agent import ingest, llm
-from pocket_agent.agent import Agent
-from pocket_agent.search import KeywordIndex, keywords, reciprocal_rank_fusion, tokenize
+from pocket_agent_ai import ingest, llm
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.search import KeywordIndex, keywords, reciprocal_rank_fusion, tokenize
 
 from .conftest import fake_embed
 
@@ -140,7 +140,7 @@ def test_model_options_are_passed(config, monkeypatch):
 
 
 def test_far_weaker_vector_matches_are_dropped(config):
-    from pocket_agent.agent import RELATIVE_MARGIN
+    from pocket_agent_ai.agent import RELATIVE_MARGIN
 
     class FakeCollection:
         def count(self):
@@ -161,7 +161,7 @@ def test_far_weaker_vector_matches_are_dropped(config):
 
 # --- reranking -------------------------------------------------------------------
 
-from pocket_agent.agent import parse_id_list  # noqa: E402
+from pocket_agent_ai.agent import parse_id_list  # noqa: E402
 
 
 @pytest.mark.parametrize(

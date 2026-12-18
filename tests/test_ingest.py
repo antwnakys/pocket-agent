@@ -2,8 +2,8 @@ import os
 
 import docx
 
-from pocket_agent import ingest
-from pocket_agent.ingest import chunk_text, iter_files, read_file
+from pocket_agent_ai import ingest
+from pocket_agent_ai.ingest import chunk_text, iter_files, read_file
 
 from .conftest import fake_embed, make_pdf, symlink_or_skip
 
@@ -139,7 +139,7 @@ def test_broken_file_does_not_stop_ingest(config, docs):
 def test_example_folder_ingests(tmp_path):
     from pathlib import Path
 
-    from pocket_agent.config import AgentConfig
+    from pocket_agent_ai.config import AgentConfig
 
     examples = Path(__file__).parent.parent / "examples" / "sample-docs"
     config = AgentConfig(name="demo", folder=str(examples), model="m")
@@ -149,7 +149,7 @@ def test_example_folder_ingests(tmp_path):
 
 # --- structure-aware chunking ---------------------------------------------------
 
-from pocket_agent.ingest import chunk_document, pack_paragraphs, scan_changes, split_sections  # noqa: E402
+from pocket_agent_ai.ingest import chunk_document, pack_paragraphs, scan_changes, split_sections  # noqa: E402
 
 
 def test_split_sections_follows_headings():

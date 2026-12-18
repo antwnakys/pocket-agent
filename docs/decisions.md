@@ -169,3 +169,11 @@
 - **Interactive vs scripted:** model downloads and "re-index now?" prompts are offered only when stdin is a TTY. Otherwise the command prints the fix and exits with code 1.
 - **Agent names are folder names:** they are restricted to `^[A-Za-z0-9][A-Za-z0-9_-]{0,49}$`, and `delete_agent` checks that the target is directly inside the agents directory before calling `rmtree`.
 - **The wizard refuses the home directory or a drive root** as the document folder, because indexing either is slow and exposes too much.
+
+## Names: `pocket-agent` command, `pocket-agent-ai` on PyPI, `pocket_agent_ai` in Python
+
+**Decision:** the project and its commands are called `pocket-agent`. The package on PyPI is `pocket-agent-ai`, and the Python package inside it is `pocket_agent_ai`.
+
+**Why:** another project already uses `pocket-agent` on PyPI, with the Python package `pocket_agent`. PyPI refuses names that close, and two installed packages with the same Python package name overwrite each other. Matching the Python package to the PyPI name (`pocket-agent-ai` → `pocket_agent_ai`) means both projects can be installed side by side, and `pip show pocket-agent-ai` points to the code you import.
+
+**Trade-off:** imports are a little longer (`from pocket_agent_ai.agent import Agent`). The commands people type, `pocket-agent` and `pocket-agent-app`, and the data folder `~/.pocket-agent` are unchanged.

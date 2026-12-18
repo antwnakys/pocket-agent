@@ -52,8 +52,8 @@ STATIC_FILES = {
 
 
 def static_text(name: str) -> str:
-    """A file from pocket_agent/static (shipped inside the package)."""
-    return resources.files("pocket_agent").joinpath("static", name).read_text(encoding="utf-8")
+    """A file from pocket_agent_ai/static (shipped inside the package)."""
+    return resources.files("pocket_agent_ai").joinpath("static", name).read_text(encoding="utf-8")
 
 
 @dataclass
@@ -435,4 +435,4 @@ def app_url(server) -> str:
 
 
 def static_dir() -> Path:
-    return Path(str(resources.files("pocket_agent").joinpath("static")))
+    return Path(str(resources.files("pocket_agent_ai").joinpath("static")))

@@ -1,7 +1,7 @@
 import pytest
 
-from pocket_agent import config as cfg
-from pocket_agent.config import AgentConfig
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai.config import AgentConfig
 
 
 def test_save_and_load_roundtrip(config):
@@ -57,7 +57,7 @@ def test_delete_refuses_bad_names():
 
 
 def test_every_template_has_a_label():
-    from pocket_agent.config import TEMPLATE_LABELS, TEMPLATES
+    from pocket_agent_ai.config import TEMPLATE_LABELS, TEMPLATES
 
     assert set(TEMPLATES) | {"custom"} == set(TEMPLATE_LABELS)
     assert "diagnose" in TEMPLATES["clinic"]  # the clinic template must not play doctor
@@ -66,7 +66,7 @@ def test_every_template_has_a_label():
 def test_remove_folder_retries_while_windows_holds_a_file(tmp_path, monkeypatch):
     import shutil
 
-    from pocket_agent import config as cfg
+    from pocket_agent_ai import config as cfg
 
     target = tmp_path / "agent"
     target.mkdir()
@@ -87,7 +87,7 @@ def test_remove_folder_retries_while_windows_holds_a_file(tmp_path, monkeypatch)
 def test_remove_folder_gives_up_eventually(tmp_path, monkeypatch):
     import pytest
 
-    from pocket_agent import config as cfg
+    from pocket_agent_ai import config as cfg
 
     def always_locked(path):
         raise PermissionError(13, "locked")

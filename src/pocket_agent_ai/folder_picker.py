@@ -2,7 +2,7 @@
 
 A web page can't learn the real path of a folder you pick (browsers hide
 it), so the app asks this small helper instead. It runs as its own process
-(`python -m pocket_agent.folder_picker`), because on macOS a window can
+(`python -m pocket_agent_ai.folder_picker`), because on macOS a window can
 only be opened from a program's main thread, and the app's web server
 answers requests on other threads.
 
@@ -45,7 +45,7 @@ def picker_command() -> list[str]:
     """How to start this helper, also from inside a packaged app."""
     if getattr(sys, "frozen", False):  # a PyInstaller app has no `python -m`
         return [sys.executable, "--pick-folder"]
-    return [sys.executable, "-m", "pocket_agent.folder_picker"]
+    return [sys.executable, "-m", "pocket_agent_ai.folder_picker"]
 
 
 def pick_folder(timeout: float = 600) -> tuple[str | None, str]:

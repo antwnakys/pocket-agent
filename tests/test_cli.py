@@ -5,9 +5,9 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from pocket_agent import config as cfg
-from pocket_agent import llm
-from pocket_agent.cli import app
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai import llm
+from pocket_agent_ai.cli import app
 
 from .conftest import fake_embed
 
@@ -130,7 +130,7 @@ def test_new_with_bad_options(fake_ollama, docs, args, message):
 
 
 def test_suggested_names_are_unique(fake_ollama, docs):
-    from pocket_agent.wizard import suggest_name
+    from pocket_agent_ai.wizard import suggest_name
 
     assert suggest_name(docs.parent / "My Manuals (2024)") == "my-manuals-2024"
     runner.invoke(app, ["new", str(docs), "-y"])
@@ -204,8 +204,8 @@ def test_ask_json(fake_ollama, docs, monkeypatch):
 
 
 def test_source_details_follow_the_citation_order():
-    from pocket_agent.agent import Answer, Chunk
-    from pocket_agent.cli import source_details
+    from pocket_agent_ai.agent import Answer, Chunk
+    from pocket_agent_ai.cli import source_details
 
     answer = Answer(
         text="…",
@@ -265,7 +265,7 @@ def test_unknown_agent():
 
 
 def test_log_command(fake_ollama, docs):
-    from pocket_agent.safety import write_log
+    from pocket_agent_ai.safety import write_log
 
     runner.invoke(app, ["new"], input=wizard_input("notes", docs))
     result = runner.invoke(app, ["log", "notes"])
@@ -279,7 +279,7 @@ def test_log_command(fake_ollama, docs):
 
 
 def test_missing_model_can_be_downloaded_when_interactive(monkeypatch):
-    from pocket_agent import ui
+    from pocket_agent_ai import ui
 
     installed = ["nomic-embed-text:latest"]
     monkeypatch.setattr(llm, "list_models", lambda: list(installed))

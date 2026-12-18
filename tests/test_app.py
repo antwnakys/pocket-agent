@@ -6,9 +6,9 @@ import threading
 
 import pytest
 
-from pocket_agent import config as cfg
-from pocket_agent import hardware, llm
-from pocket_agent.app import apply_settings, create_app_server
+from pocket_agent_ai import config as cfg
+from pocket_agent_ai import hardware, llm
+from pocket_agent_ai.app import apply_settings, create_app_server
 
 from .conftest import fake_embed
 
@@ -95,7 +95,7 @@ def test_api_needs_the_token_and_the_right_host(app):
 
 
 def test_page_never_uses_innerhtml():
-    from pocket_agent.app import static_text
+    from pocket_agent_ai.app import static_text
 
     script = static_text("app.js")
     assert "innerHTML" not in script and "outerHTML" not in script
@@ -280,9 +280,9 @@ def test_apply_settings_keeps_types(config):
 def test_picker_command_normal_and_packaged(monkeypatch):
     import sys
 
-    from pocket_agent import folder_picker
+    from pocket_agent_ai import folder_picker
 
-    assert folder_picker.picker_command()[1:] == ["-m", "pocket_agent.folder_picker"]
+    assert folder_picker.picker_command()[1:] == ["-m", "pocket_agent_ai.folder_picker"]
     monkeypatch.setattr(sys, "frozen", True, raising=False)
     assert folder_picker.picker_command()[1:] == ["--pick-folder"]
 
@@ -292,7 +292,7 @@ def test_picker_command_normal_and_packaged(monkeypatch):
     [(0, "/home/me/docs\n", ("/home/me/docs", "")), (0, "\n", (None, ""))],
 )
 def test_pick_folder_results(monkeypatch, returncode, stdout, expected):
-    from pocket_agent import folder_picker
+    from pocket_agent_ai import folder_picker
 
     class Done:
         pass
@@ -304,7 +304,7 @@ def test_pick_folder_results(monkeypatch, returncode, stdout, expected):
 
 
 def test_pick_folder_without_a_window_system(monkeypatch):
-    from pocket_agent import folder_picker
+    from pocket_agent_ai import folder_picker
 
     class Done:
         returncode, stdout = 2, ""

@@ -1,10 +1,10 @@
-"""Tests for the desktop app starter (pocket_agent.desktop)."""
+"""Tests for the desktop app starter (pocket_agent_ai.desktop)."""
 
 import sys
 import threading
 
-from pocket_agent import desktop
-from pocket_agent.app import create_app_server
+from pocket_agent_ai import desktop
+from pocket_agent_ai.app import create_app_server
 
 
 def test_version(capsys):
@@ -18,7 +18,7 @@ def test_self_test_passes(capsys):
 
 
 def test_pick_folder_flag_runs_the_folder_window(monkeypatch):
-    import pocket_agent.folder_picker as picker
+    import pocket_agent_ai.folder_picker as picker
 
     monkeypatch.setattr(picker, "main", lambda: 7)
     assert desktop.main(["--pick-folder"]) == 7

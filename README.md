@@ -162,7 +162,7 @@ Details: [docs/architecture.md](docs/architecture.md).
 ## Project structure
 
 ```text
-src/pocket_agent/
+src/pocket_agent_ai/
 ├── cli.py            # commands
 ├── wizard.py         # `new` wizard
 ├── chat.py           # chat loop

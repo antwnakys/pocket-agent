@@ -28,14 +28,14 @@ ocr = ["pytesseract>=0.3", "pypdfium2>=4"]
 desktop = ["pywebview>=5"]
 
 [project.scripts]
-pocket-agent = "pocket_agent.cli:app"
-pocket-agent-app = "pocket_agent.desktop:main"
+pocket-agent = "pocket_agent_ai.cli:app"
+pocket-agent-app = "pocket_agent_ai.desktop:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pocket_agent = ["static/*"]  # the app's page, script and style
+pocket_agent_ai = ["static/*"]  # the app's page, script and style
 
 [tool.ruff]
 line-length = 100

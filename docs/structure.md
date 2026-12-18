@@ -24,7 +24,7 @@ pocket-agent/
 │   └── pocket_agent_app.py      # entry script of the packaged app
 ├── site/                        # the website (GitHub Pages): index.html, download.html
 ├── src/
-│   └── pocket_agent/
+│   └── pocket_agent_ai/
 │       ├── __init__.py          # __version__
 │       ├── cli.py               # Typer app and all commands
 │       ├── wizard.py            # `new`: prompts, option handling, model downloads
@@ -83,9 +83,9 @@ The domain layer has no terminal output. Progress and streaming happen through c
 
 ## Folder responsibilities
 
-### `src/pocket_agent/`
+### `src/pocket_agent_ai/`
 
-The installable package (`[tool.setuptools.packages.find] where = ["src"]`). The console script `pocket-agent` maps to `pocket_agent.cli:app`, and `pocket-agent-app` to `pocket_agent.desktop:main`. `static/` is shipped as package data (`[tool.setuptools.package-data]`) and read with `importlib.resources`, which also works inside the packaged app.
+The installable package (`[tool.setuptools.packages.find] where = ["src"]`). The console script `pocket-agent` maps to `pocket_agent_ai.cli:app`, and `pocket-agent-app` to `pocket_agent_ai.desktop:main`. `static/` is shipped as package data (`[tool.setuptools.package-data]`) and read with `importlib.resources`, which also works inside the packaged app.
 
 - **`llm.py`** is the only place that talks to a model server (directly through `ollama`, or through `openai_compat.py`). Other modules take injectable functions (`embed_fn`, `chat_fn`, `tool_chat_fn`, `rerank_fn`), so tests never need a server.
 - **`readers.py`** turns a file into `(page, text)` pairs. To support a new file type, add a reader there and its extension to `SUPPORTED_EXTENSIONS`.
@@ -99,7 +99,7 @@ What does not belong here: anything that writes to the user's document folder ou
 
 Only for building the double-click apps; not part of the installed package. `build.py` lists what PyInstaller can't find by itself (the `static/` page, ChromaDB's dynamically loaded parts, package version metadata). When a new dependency loads modules by name, add it there and check with `--self-test`.
 
-### `src/pocket_agent/tools/`
+### `src/pocket_agent_ai/tools/`
 
 Model-callable tools. Each `Tool` declares a name, a description, the permission level it requires, a parameter map and a function `func(ctx, **arguments) -> str`. Tools return text for the model and never raise to the caller: `run_tool` converts `PermissionDenied` and other exceptions into messages.
 

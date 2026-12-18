@@ -39,9 +39,9 @@ All three must pass; CI runs the same checks on Linux, Windows and macOS.
 
 ### How the code is laid out
 
-- `src/pocket_agent/` is the package. Start with [docs/structure.md](docs/structure.md), which says what each file does.
-- `src/pocket_agent/readers.py` turns files into text. Adding a file type usually means one function there plus a test.
-- `src/pocket_agent/static/` is the app's front end: plain HTML, CSS and JavaScript, with no build step.
+- `src/pocket_agent_ai/` is the package. Start with [docs/structure.md](docs/structure.md), which says what each file does.
+- `src/pocket_agent_ai/readers.py` turns files into text. Adding a file type usually means one function there plus a test.
+- `src/pocket_agent_ai/static/` is the app's front end: plain HTML, CSS and JavaScript, with no build step.
 - `tests/` uses fake models, so tests run in seconds without a model server. See [docs/testing.md](docs/testing.md).
 
 ### Style

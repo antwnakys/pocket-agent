@@ -4,10 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from pocket_agent import ingest, llm
-from pocket_agent.agent import Agent
-from pocket_agent.safety import Guard, read_log
-from pocket_agent.tools import ALL_TOOLS, ToolContext, run_tool, tools_for
+from pocket_agent_ai import ingest, llm
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.safety import Guard, read_log
+from pocket_agent_ai.tools import ALL_TOOLS, ToolContext, run_tool, tools_for
 
 from .conftest import fake_embed
 
@@ -254,7 +254,7 @@ def test_append_limits_size(config):
 
 
 def test_printer_confirm_says_no_without_a_terminal(monkeypatch):
-    from pocket_agent import ui
+    from pocket_agent_ai import ui
 
     monkeypatch.setattr(ui, "is_interactive", lambda: False)
     monkeypatch.setattr(ui, "ask_user", lambda q: pytest.fail("should not ask"))
@@ -262,7 +262,7 @@ def test_printer_confirm_says_no_without_a_terminal(monkeypatch):
 
 
 def test_printer_confirm_asks_in_a_terminal(monkeypatch):
-    from pocket_agent import ui
+    from pocket_agent_ai import ui
 
     monkeypatch.setattr(ui, "is_interactive", lambda: True)
     monkeypatch.setattr(ui, "ask_user", lambda q: True)

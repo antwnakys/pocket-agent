@@ -16,7 +16,7 @@ ruff check .
 ```
 
 ```bash
-pytest --cov=pocket_agent --cov-report=term-missing:skip-covered
+pytest --cov=pocket_agent_ai --cov-report=term-missing:skip-covered
 ```
 
 `pytest` reads `testpaths = ["tests"]` from `pyproject.toml`. The suite has 225 test cases (180 test functions, some parametrized) and runs in about 12 seconds. Line coverage is 92%.

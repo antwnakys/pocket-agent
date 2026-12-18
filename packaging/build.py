@@ -32,7 +32,7 @@ options = [
     # app unpacks itself to a temporary folder every time it starts.
     "--onedir",
     # The app's web page (HTML, CSS, JavaScript) and templates.
-    "--collect-data=pocket_agent",
+    "--collect-data=pocket_agent_ai",
     # ChromaDB loads many of its parts by name, which PyInstaller can't see.
     "--collect-all=chromadb",
     # Packages that read their own version number when they start.

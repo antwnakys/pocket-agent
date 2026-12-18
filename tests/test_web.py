@@ -7,9 +7,9 @@ import threading
 
 import pytest
 
-from pocket_agent import ingest
-from pocket_agent.agent import Agent
-from pocket_agent.web import create_server
+from pocket_agent_ai import ingest
+from pocket_agent_ai.agent import Agent
+from pocket_agent_ai.web import create_server
 
 from .conftest import fake_embed
 
@@ -125,7 +125,7 @@ def test_errors_are_reported_in_the_stream(web):
 
 
 def test_agent_name_is_escaped_in_the_page(config):
-    from pocket_agent.web import PAGE, escape_html
+    from pocket_agent_ai.web import PAGE, escape_html
 
     assert "<script>" not in escape_html("<script>")
     assert re.search(r"\{\{NAME\}\}", PAGE)  # the name is filled in by the server
